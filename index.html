@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Industrial War v0.4</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#eef4f7;font-family:Arial,sans-serif}
+canvas{display:block}#menu{position:fixed;z-index:5;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#0b1722ee,#172c38dd),radial-gradient(circle at 70% 20%,#50717b,transparent 50%)}
+.panel{width:min(92vw,430px);padding:28px;border:1px solid #78909c66;border-radius:18px;background:#111d28ed;box-shadow:0 24px 80px #0009}
+h1{margin:0 0 8px;font-size:30px;letter-spacing:2px}p{color:#aebec7;line-height:1.5}
+input,button{width:100%;padding:13px 14px;margin-top:10px;border-radius:9px;border:1px solid #536a77;background:#1c2d39;color:white;font-size:15px}
+button{background:#d38b36;border:0;color:#101820;font-weight:700;cursor:pointer}button.secondary{background:#263d4b;color:#eaf2f5}
+#hud{position:fixed;z-index:2;top:14px;left:14px;right:14px;display:none;justify-content:space-between;pointer-events:none;text-shadow:0 2px 5px #000}
+.pill{background:#0d1a23c9;padding:9px 12px;border:1px solid #ffffff24;border-radius:9px;font-size:13px}
+#help{position:fixed;z-index:2;bottom:14px;left:14px;background:#0d1a23c9;padding:10px 12px;border-radius:9px;color:#d5e0e5;font-size:12px;display:none}
+#notice{position:fixed;z-index:4;top:62px;left:50%;transform:translateX(-50%);background:#142631e8;padding:10px 14px;border-radius:9px;display:none}
+#touch{position:fixed;z-index:3;bottom:22px;right:18px;display:none;gap:8px}
+#touch button{width:58px;height:58px;border-radius:50%;margin:0;background:#183242cc;color:white;border:1px solid #ffffff55;touch-action:none}
+@media(max-width:800px){#touch{display:flex}#help{max-width:55vw}}
+</style></head><body>
+<div id="menu"><div class="panel"><h1>INDUSTRIAL WAR</h1><div style="color:#d99a4b;font-size:12px;letter-spacing:3px">OPEN WORLD • MULTIPLAYER</div>
+<p>Yeni 3D prototip: sənaye şəhəri, üçüncü şəxs kamera və 8 oyunçuya qədər otaq.</p>
+<input id="playerName" maxlength="18" placeholder="Oyunçu adı" value="Oyunçu">
+<input id="roomCode" maxlength="6" placeholder="Otaq kodu (boş saxla: yarat)">
+<button id="play">OYUNA BAŞLA</button><p style="font-size:11px">Bu ilkin texniki prototipdir. Missiyalar və nəqliyyat növbəti mərhələlərdə əlavə olunacaq.</p></div></div>
+<div id="hud"><div class="pill">INDUSTRIAL WAR · TEST ZONASI</div><div class="pill" id="players">Oyunçular: 1/8</div></div>
+<div id="help">WASD: hərəkət · Siçan: kameranı döndər · Shift: sürətli hərəkət</div><div id="notice"></div>
+<div id="touch"><button id="forward">↑</button><button id="left">←</button><button id="back">↓</button><button id="right">→</button></div>
+<script src="/socket.io/socket.io.js"></script>
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9aaeb5);scene.fog=new THREE.Fog(0x9aaeb5,55,210);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdcecff,0x43515a,2));
+const sun=new THREE.DirectionalLight(0xffe0b4,3.0);sun.position.set(-45,75,35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;scene.add(sun);
+const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(260,260),mat(0x4b5556));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const grid=new THREE.GridHelper(260,52,0x667477,0x596568);grid.position.y=.015;scene.add(grid);
+function box(x,y,z,sx,sy,sz,color,metal=.15){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color,.72,metal));o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+function warehouse(x,z,w,d,h,color){box(x,h/2,z,w,h,d,color,.35);box(x,h+.18,z,w+.5,.35,d+.5,0x303d43,.55);for(let i=-w/2+3;i<w/2-1;i+=5){box(x+i,2,z-d/2-.12,2.4,4,.18,0x253b47,.25)}for(let i=-w/2+2;i<w/2;i+=4){box(x+i, h+.7,z, .16,.7,d,0x68777b,.7)}}
+warehouse(-42,-32,35,25,13,0x66757a);warehouse(38,-42,42,30,16,0x7a6c58);warehouse(-55,43,28,34,11,0x536c70);warehouse(52,42,34,25,14,0x747b76);
+for(let i=0;i<8;i++){const x=-18+(i%4)*12,z=-5+Math.floor(i/4)*14;box(x,1.4,z,10,2.8,3.2,[0x9d4b35,0x315c75,0x9b8a50,0x4e6267][i%4],.55);for(let k=-1;k<=1;k++)box(x+k*2.5,1.4,z+1.62,.09,2.5,.06,0x202c31,.4)}
+// tanks
+for(let i=0;i<5;i++){const x=70+(i%3)*13,z=-5+Math.floor(i/3)*18;const t=new THREE.Mesh(new THREE.CylinderGeometry(5,5,12,24),mat(0x9aa3a1,.45,.7));t.position.set(x,6,z);t.castShadow=true;t.receiveShadow=true;scene.add(t);const roof=new THREE.Mesh(new THREE.CylinderGeometry(5,5,0.5,24),mat(0x56656a,.4,.7));roof.position.set(x,12.2,z);scene.add(roof)}
+// roads
+for(const [x,z,w,d] of [[0,0,14,240],[-5,-70,240,12],[0,70,240,12]]){const r=new THREE.Mesh(new THREE.BoxGeometry(w,.05,d),mat(0x252d32));r.position.set(x,.04,z);scene.add(r)}
+for(let z=-115;z<120;z+=9){const dash=new THREE.Mesh(new THREE.BoxGeometry(.25,.06,4),mat(0xd6c89a));dash.position.set(0,.08,z);scene.add(dash)}
+// distant skyline
+for(let i=0;i<34;i++){const x=(Math.random()-.5)*230,z=(Math.random()-.5)*230;if(Math.abs(x)<85&&Math.abs(z)<85)continue;const h=8+Math.random()*24;box(x,h/2,z,8+Math.random()*10,h,8+Math.random()*12,0x59686b)}
+// player avatar
+function makeAvatar(color=0x3c8d9e){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.55,1.05,5,10),mat(color,.65,.1));body.position.y=1.25;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),mat(0xc99e78));head.position.y=2.25;head.castShadow=true;g.add(head);return g}
+const me=makeAvatar(0xd18a3b);scene.add(me);const others=new Map();let socket,room="",joined=false;
+const keys={};let yaw=0,camPitch=.25;const notice=document.querySelector("#notice");
+function say(s){notice.textContent=s;notice.style.display="block";setTimeout(()=>notice.style.display="none",2500)}
+document.querySelector("#play").onclick=()=>{socket=io();socket.on("connect",()=>{room=document.querySelector("#roomCode").value.trim().toUpperCase()||Math.random().toString(36).slice(2,8).toUpperCase();socket.emit("join",{code:room,name:document.querySelector("#playerName").value||"Oyunçu"})});socket.on("joined",d=>{joined=true;document.querySelector("#menu").style.display="none";document.querySelector("#hud").style.display="flex";document.querySelector("#help").style.display="block";say("Otaq kodun: "+d.code);document.querySelector("#players").textContent="Oyunçular: 1/8"});socket.on("roomError",say);socket.on("players",arr=>{document.querySelector("#players").textContent=`Oyunçular: ${arr.length}/8`;for(const p of arr){if(p.id===socket.id)continue;if(!others.has(p.id)){const a=makeAvatar(p.color);scene.add(a);others.set(p.id,a)}}for(const [id,a] of others)if(!arr.some(p=>p.id===id)){scene.remove(a);others.delete(id)}});socket.on("playerMoved",p=>{const a=others.get(p.id);if(a){a.position.set(p.x,0,p.z);a.rotation.y=p.rot}})};
+addEventListener("keydown",e=>keys[e.key.toLowerCase()]=true);addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+let dragging=false,lastX=0,lastY=0;renderer.domElement.addEventListener("pointerdown",e=>{if(joined){dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)}});renderer.domElement.addEventListener("pointerup",()=>dragging=false);renderer.domElement.addEventListener("pointermove",e=>{if(dragging){yaw-=(e.clientX-lastX)*.005;camPitch=Math.max(-.05,Math.min(.8,camPitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY}});
+const touchKeys={};for(const id of ["forward","back","left","right"]){const el=document.getElementById(id);el.onpointerdown=e=>{touchKeys[id]=true;el.setPointerCapture(e.pointerId)};el.onpointerup=el.onpointerleave=()=>touchKeys[id]=false}
+let lastSend=0;function animate(t){requestAnimationFrame(animate);if(joined){let f=(keys.w||keys.arrowup||touchKeys.forward?1:0)-(keys.s||keys.arrowdown||touchKeys.back?1:0);let s=(keys.d||keys.arrowright||touchKeys.right?1:0)-(keys.a||keys.arrowleft||touchKeys.left?1:0);const speed=(keys.shift?12:7)*.016;const dx=(Math.sin(yaw)*f+Math.cos(yaw)*s)*speed,dz=(Math.cos(yaw)*f-Math.sin(yaw)*s)*speed;me.position.x+=dx;me.position.z+=dz;if(f||s)me.rotation.y=Math.atan2(dx,dz);const target=new THREE.Vector3(me.position.x,1.3,me.position.z);const dist=10;camera.position.set(me.position.x-Math.sin(yaw)*dist,me.position.y+4+camPitch*5,me.position.z-Math.cos(yaw)*dist);camera.lookAt(target);if(socket&&t-lastSend>70){socket.emit("move",{x:me.position.x,z:me.position.z,rot:me.rotation.y});lastSend=t}}else{camera.position.set(95,75,115);camera.lookAt(0,0,0)}renderer.render(scene,camera)}
+requestAnimationFrame(animate);addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>

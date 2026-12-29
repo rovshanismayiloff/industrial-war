@@ -1,27 +1,21 @@
-# Industrial War Online v0.3 — Open World Multiplayer
+# Industrial War v0.4 — Browser 3D Prototype
 
-## Daxildir
-- 8 oyunçuya qədər otaq sistemi və otaq kodu
-- PC və telefon brauzer idarəetməsi
-- Böyük sənaye şəhəri: anbarlar, konteynerlər, tanklar, yollar və nəqliyyat
-- Sadə AI patrul botları
-- Enerji nüvəsi toplama missiyası və xal
-- Avtomobilə minmə/düşmə prototipi
-- Oyunçular arasında qeyri-letal, fantastik enerji-tag xalı
-- Socket.IO real vaxt mövqe sinxronizasiyası
+## Features
+- Three.js 3D industrial environment (warehouses, containers, tanks, roads, skyline)
+- Third-person capsule character and follow camera
+- Keyboard controls (WASD, Shift) and simple mobile touch controls
+- Socket.IO rooms for up to 8 players
+- Join by room code
 
-## Lokal başlatmaq
-Node.js 18+ quraşdırın, qovluqda:
-1. `npm install`
-2. `npm start`
-3. `http://localhost:3000` açın.
-
-## Pulsuz onlayn yerləşdirmə
-Layihəni GitHub-a push edin. Render-də New > Web Service seçin, repository-ni qoşun:
+## Deploy on Render
 - Build command: `npm install`
 - Start command: `npm start`
-- Free instance seçin.
-Deploy bitdikdən sonra HTTPS linkini hər iki oyunçu açır. Birinci otaq yaradır, kodu ikinci oyunçuya verir.
+- Runtime: Node
+- Root directory: leave blank
 
-## Məhdudiyyətlər
-Bu, erkən prototipdir, tam hazır oyun deyil. Pulsuz hostinqdə yuxu/oyanma gecikməsi və resurs limitləri ola bilər. AI patrullar ilkin sadə hərəkət alqoritmidir; tam strategiya, toqquşma fizikası, balans, anti-cheat, davamlı yaddaş və performans optimizasiyası sonrakı mərhələlərdə əlavə olunmalıdır. Atəş effekti real silah simulyasiyası deyil, fantastik enerji-tag mexanikasıdır.
+## Controls
+- Desktop: WASD / arrow keys, Shift to move faster; drag mouse on the scene to rotate camera.
+- Mobile: on-screen direction buttons; drag on scene to rotate camera.
+
+## Important
+This is a visual and networking foundation, not a finished GTA-scale game. The current build has placeholder character geometry, basic movement and a compact industrial test map. Mission systems, vehicles, polished character animation, collision/physics, AI, anti-cheat, persistent accounts and production-grade optimization are not implemented yet.
